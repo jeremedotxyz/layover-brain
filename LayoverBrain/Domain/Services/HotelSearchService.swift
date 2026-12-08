@@ -42,7 +42,7 @@ final class HotelSearchService {
         request.naturalLanguageQuery = "hotels"
         request.region = region
         request.resultTypes = .pointOfInterest
-        request.pointOfInterestFilter = MKPointOfInterestFilter(including: [.lodging])
+        request.pointOfInterestFilter = MKPointOfInterestFilter(including: [.hotel])
 
         do {
             let response = try await MKLocalSearch(request: request).start()
