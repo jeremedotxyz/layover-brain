@@ -59,7 +59,7 @@ struct HotelDetailView: View {
                     Marker(airport.code, systemImage: "airplane", coordinate: airport.coordinate)
                         .tint(.blue)
                     Marker(hotel.name, systemImage: "bed.double.fill", coordinate: hotel.coordinate)
-                        .tint(.accentColor)
+                        .tint(Color.accentColor)
                 }
                 .frame(height: 180)
                 .clipShape(RoundedRectangle(cornerRadius: 12))

@@ -22,7 +22,7 @@ struct HotelMapView: View {
                 .tint(.blue)
             ForEach(hotels) { hotel in
                 Marker(hotel.name, systemImage: "bed.double.fill", coordinate: hotel.coordinate)
-                    .tint(.accentColor)
+                    .tint(Color.accentColor)
             }
         }
         .navigationTitle("hotels near \(airport.code)")
