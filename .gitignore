@@ -2,6 +2,11 @@
 *.xcuserdata/
 *.xcworkspace/xcuserdata/
 DerivedData/
+build/
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip
 *.xccheckout
 *.moved-aside
 *.pbxuser
@@ -13,11 +18,15 @@ DerivedData/
 *.perspectivev3
 !default.perspectivev3
 xcuserdata/
+
+# User schemes stay ignored. Shared schemes under xcshareddata are tracked.
 *.xcscheme
 !default.xcscheme
+!**/xcshareddata/xcschemes/*.xcscheme
 
 # Swift
 .build/
+.swiftpm/
 
 # macOS
 .DS_Store

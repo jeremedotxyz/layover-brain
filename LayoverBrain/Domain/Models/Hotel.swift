@@ -2,21 +2,19 @@ import Foundation
 import CoreLocation
 import MapKit
 
-/// A hotel near an airport, as MapKit sees it.
-///
-/// Deliberately thin: MapKit provides no prices, star ratings, or review
-/// scores, so this model has none. Never add a price, rating, or review
-/// count field here — a missing field is omitted in the UI, never faked.
-struct Hotel: Identifiable, Hashable {
-    let id = UUID()
+/// MapKit hotel. No price, rating, or review count.
+struct Hotel: Identifiable, Hashable, Sendable {
     let name: String
     let address: String?
     let phoneNumber: String?
     let websiteURL: URL?
     let latitude: Double
     let longitude: Double
-    /// Straight-line distance from the airport center, in miles.
-    let distanceMiles: Double
+    let distance: Miles
+
+    var id: String {
+        MapResultKey.make(name: name, latitude: latitude, longitude: longitude)
+    }
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
@@ -30,10 +28,6 @@ struct Hotel: Identifiable, Hashable {
         return URL(string: "tel:\(digits)")
     }
 
-    var formattedDistance: String {
-        String(format: "%.1f mi", distanceMiles)
-    }
-
     init(mapItem: MKMapItem, airport: Airport) {
         self.name = mapItem.name ?? "Unnamed hotel"
         self.address = Self.formattedAddress(from: mapItem.placemark)
@@ -44,7 +38,7 @@ struct Hotel: Identifiable, Hashable {
 
         let hotelLocation = CLLocation(latitude: latitude, longitude: longitude)
         let airportLocation = CLLocation(latitude: airport.latitude, longitude: airport.longitude)
-        self.distanceMiles = hotelLocation.distance(from: airportLocation) / 1609.34
+        self.distance = Miles(meters: hotelLocation.distance(from: airportLocation))
     }
 
     private static func formattedAddress(from placemark: MKPlacemark) -> String? {

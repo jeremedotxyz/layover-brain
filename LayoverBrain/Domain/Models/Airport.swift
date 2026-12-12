@@ -6,15 +6,18 @@ import CoreLocation
 /// re-security notes — copied verbatim, not re-derived.
 struct Airport: Identifiable, Codable, Hashable {
     var id: String { code }
-    let code: String          // IATA e.g. "ORD"
+    /// IATA code.
+    let code: String
     let name: String
     let city: String
     let state: String
     let latitude: Double
     let longitude: Double
     let terminals: [TerminalInfo]
-    let hasConnectedTerminals: Bool  // can walk airside between terminals
-    let resecurityNote: String?      // e.g. "JFK: terminals are NOT connected airside"
+    /// True when a passenger can walk between terminals without leaving security.
+    let hasConnectedTerminals: Bool
+    /// Why changing terminals means clearing security again, when that is the case.
+    let resecurityNote: String?
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
@@ -23,12 +26,10 @@ struct Airport: Identifiable, Codable, Hashable {
 
 struct TerminalInfo: Identifiable, Codable, Hashable {
     var id: String { name }
-    let name: String          // "Terminal 4", "Concourse B", "International Terminal"
-    let shortName: String     // "T4", "B", "INTL"
+    let name: String
+    let shortName: String
     let airlines: [String]
 }
-
-// MARK: - Seed data
 
 extension Airport {
     static let all: [Airport] = [
@@ -178,7 +179,9 @@ extension Airport {
                 resecurityNote: nil),
     ]
 
+    /// IATA lookup. Matching is case-insensitive.
     static func find(_ code: String) -> Airport? {
-        all.first { $0.code == code }
+        let normalized = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return all.first { $0.code == normalized }
     }
 }
