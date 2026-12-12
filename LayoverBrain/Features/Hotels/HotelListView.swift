@@ -21,14 +21,14 @@ struct HotelListView: View {
                     NavigationLink {
                         HotelDetailView(hotel: hotel, airport: airport)
                     } label: {
-                        HotelRow(hotel: hotel, airport: airport)
+                        HotelRow(hotel: hotel)
                     }
                 }
                 .listStyle(.plain)
 
             case .empty:
                 ContentUnavailableView(
-                    "no hotels within 5 miles",
+                    "no hotels within \(HotelSearchService.searchRadius.labeled)",
                     systemImage: "bed.double",
                     description: Text("nothing came back for \(airport.code). try another airport — some of them are just far from everything.")
                 )
@@ -60,7 +60,6 @@ struct HotelListView: View {
 
 private struct HotelRow: View {
     let hotel: Hotel
-    let airport: Airport
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -68,7 +67,7 @@ private struct HotelRow: View {
                 Text(hotel.name)
                     .font(.headline)
                 Spacer()
-                Text(hotel.formattedDistance)
+                Text(hotel.distance.formatted)
                     .font(.subheadline)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.accentColor)

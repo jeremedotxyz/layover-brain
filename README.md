@@ -57,7 +57,8 @@ same 12 airports as terminal eats, same coordinates. if an airport isn't on this
 LayoverBrain/
 ├── Domain/
 │   ├── Models/            Airport, Hotel, Place
-│   └── Services/          HotelSearchService, PlacesService
+│   ├── Services/          HotelSearchService, PlacesService
+│   └── SearchSupport.swift   Miles, SearchState, search region
 ├── Features/
 │   ├── AirportPicker/     AirportPickerView
 │   ├── Hotels/            HotelListView, HotelDetailView
@@ -70,7 +71,7 @@ LayoverBrain/
 - `MapKit` only — `MKLocalSearch` for hotels and places, no third-party deps, no api keys
 - `@Observable` services — no `@Published` boilerplate
 - `NavigationStack` — airport → hotels → hotel detail
-- straight-line radius — the 5-mile hotel radius and the 3-mile places radius are tunable constants in `HotelSearchService.searchRadiusMiles` and `PlacesService.searchRadiusMiles`
+- straight-line radius — the 5-mile hotel radius and the 3-mile places radius are tunable constants in `HotelSearchService.searchRadius` and `PlacesService.searchRadius`
 - no persistence in v1 — every search is live, nothing is saved
 
 ## getting started

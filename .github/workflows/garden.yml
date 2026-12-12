@@ -1,0 +1,15 @@
+name: garden
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  garden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Weed checks
+        run: python3 scripts/garden_check.py
+      - name: Checker self-test
+        run: python3 scripts/garden_check.py --self-test

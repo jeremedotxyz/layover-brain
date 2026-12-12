@@ -20,7 +20,6 @@ struct HotelDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                // MARK: - Hotel info
                 VStack(alignment: .leading, spacing: 6) {
                     Text(hotel.name)
                         .font(.title2)
@@ -30,7 +29,7 @@ struct HotelDetailView: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
-                    Text("\(hotel.formattedDistance) from \(airport.code)")
+                    Text("\(hotel.distance.formatted) from \(airport.code)")
                         .font(.subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(Color.accentColor)
@@ -54,7 +53,6 @@ struct HotelDetailView: View {
                 }
                 .padding(.horizontal)
 
-                // MARK: - Map
                 Map(position: $mapPosition) {
                     Marker(airport.code, systemImage: "airplane", coordinate: airport.coordinate)
                         .tint(.blue)
@@ -65,7 +63,6 @@ struct HotelDetailView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .padding(.horizontal)
 
-                // MARK: - Nearby highlights
                 VStack(alignment: .leading, spacing: 16) {
                     Text("nearby highlights")
                         .font(.headline)
@@ -87,8 +84,8 @@ struct HotelDetailView: View {
                             .foregroundStyle(.secondary)
                             .padding(.horizontal)
 
-                    case .failed:
-                        Text("couldn't load nearby places right now.")
+                    case .failed(let message):
+                        Text(message)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .padding(.horizontal)
@@ -110,7 +107,7 @@ struct HotelDetailView: View {
                                                     .font(.subheadline)
                                                     .fontWeight(.medium)
                                                 Spacer()
-                                                Text(place.formattedDistance)
+                                                Text(place.distance.formatted)
                                                     .font(.caption)
                                                     .foregroundStyle(.secondary)
                                             }

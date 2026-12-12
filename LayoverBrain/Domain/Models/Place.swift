@@ -2,25 +2,21 @@ import Foundation
 import CoreLocation
 import MapKit
 
-/// A nearby highlight around a hotel — somewhere worth going, not somewhere
-/// to sleep. Same rule as Hotel: no ratings, no review counts. MapKit
-/// doesn't provide them, so they don't exist here.
-struct Place: Identifiable, Hashable {
-    let id = UUID()
+/// Somewhere to go near a hotel. No rating or review count.
+struct Place: Identifiable, Hashable, Sendable {
     let name: String
     let category: PlaceCategory
     let address: String?
     let latitude: Double
     let longitude: Double
-    /// Straight-line distance from the hotel, in miles.
-    let distanceMiles: Double
+    let distance: Miles
+
+    var id: String {
+        "\(category.rawValue)|\(MapResultKey.make(name: name, latitude: latitude, longitude: longitude))"
+    }
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
-    }
-
-    var formattedDistance: String {
-        String(format: "%.1f mi", distanceMiles)
     }
 
     init(mapItem: MKMapItem, category: PlaceCategory, hotel: Hotel) {
@@ -32,11 +28,11 @@ struct Place: Identifiable, Hashable {
 
         let placeLocation = CLLocation(latitude: latitude, longitude: longitude)
         let hotelLocation = CLLocation(latitude: hotel.latitude, longitude: hotel.longitude)
-        self.distanceMiles = placeLocation.distance(from: hotelLocation) / 1609.34
+        self.distance = Miles(meters: placeLocation.distance(from: hotelLocation))
     }
 }
 
-enum PlaceCategory: String, CaseIterable, Identifiable {
+enum PlaceCategory: String, CaseIterable, Identifiable, Sendable {
     case attractions
     case foodDrink
     case parks
@@ -69,21 +65,19 @@ enum PlaceCategory: String, CaseIterable, Identifiable {
     }
 }
 
-/// The three grouped lists a hotel detail view shows.
+/// Places grouped by category. A category with no entry is empty.
 struct NearbyHighlights {
-    var attractions: [Place] = []
-    var foodDrink: [Place] = []
-    var parks: [Place] = []
+    private var placesByCategory: [PlaceCategory: [Place]]
+
+    init(placesByCategory: [PlaceCategory: [Place]] = [:]) {
+        self.placesByCategory = placesByCategory
+    }
 
     var isEmpty: Bool {
-        attractions.isEmpty && foodDrink.isEmpty && parks.isEmpty
+        placesByCategory.values.allSatisfy { $0.isEmpty }
     }
 
     func places(for category: PlaceCategory) -> [Place] {
-        switch category {
-        case .attractions: return attractions
-        case .foodDrink: return foodDrink
-        case .parks: return parks
-        }
+        placesByCategory[category] ?? []
     }
 }
